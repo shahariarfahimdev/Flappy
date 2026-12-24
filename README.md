@@ -4,9 +4,9 @@
 
 **A local Windows assistant for Shahariar Fahim, with Ollama, LOOI, and a private knowledge library.**
 
-[Live owner’s guide](https://flappy-guide-sf-68606.woollycanopy2.chatgpt.site) · [Open the local dashboard](http://127.0.0.1:8880/) · [Security](SECURITY.md) · [Recovery](docs/RECOVERY.md) · [Changelog](CHANGELOG.md)
+[Public website](https://shahariarfahimdev.github.io/Flappy/) · [Try the live demo](https://shahariarfahimdev.github.io/Flappy/#demo) · [Download source](https://github.com/shahariarfahimdev/Flappy/archive/refs/heads/main.zip) · [Security](SECURITY.md) · [Recovery](docs/RECOVERY.md) · [Changelog](CHANGELOG.md)
 
-The hosted guide provides an interactive command reference and a preview. Sign in with the owner account. The dashboard runs on the Windows PC where Flappy is installed. Its loopback link always points to the device opening it. The hosted guide cannot reach your robot, read your library or control Windows.
+The public demo runs entirely in your browser with rule-based chat, editable sample memories and tasks, searchable notes, quizzes and simulated shortcuts. No login is required. Refresh to clear changes. The installed Windows dashboard runs on loopback and requires its own key. Visitors cannot reach your PC through the demo.
 
 ![Flappy Control Center in an isolated test environment](docs/control-center.png)
 
@@ -25,7 +25,7 @@ The hosted guide provides an interactive command reference and a preview. Sign i
 
 ## Start from GitHub
 
-For a new installation, clone the private repository into an empty directory. Keep the existing working copy if you already use Flappy.
+For a new installation, clone the public repository into an empty directory. Keep the existing working copy if you already use Flappy.
 
 ```powershell
 gh repo clone shahariarfahimdev/Flappy
@@ -158,3 +158,7 @@ Use the Computer Control page to enable individual Windows shortcuts. Each start
 In Knowledge Center choose Add starter guides or upload multiple files. The local SQLite full-text index ranks passages and filenames. Ask all files drafts a question for the entire library. Summarize, Quiz me and Flashcards draft prompts for one file. Press Send after reviewing. Use New chat to leave a document conversation. Passage references show retrieved evidence, which may cover only part of a document. Reopen the library and use Preview to check the numbered passages. The document selection is scoped to the current chat view and does not persist after reloading.
 
 Memory Center offers Review my messages. It locally checks up to 250 recent short owner messages for explicit preferences and personal statements. Review, edit or skip each suggestion. Skip hides the suggestion for the current review. Only a save action creates a permanent fact. No documents or messages are automatically promoted to permanent memories.
+
+## GitHub Pages
+
+The public site is served from index.html, site/ and the original dashboard avatar on main. Run `node tests/pages.mjs` to check a local preview or `node tests/pages.mjs --online` to test the deployed page in fresh Chrome contexts. Keep personal data, credentials and SDK binaries out of this public repository.

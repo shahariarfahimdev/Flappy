@@ -24,4 +24,4 @@ Original SDK echo demo from Flappy-V1-Backup.zip. The recovered source tag exclu
 
 - Added opt-in Windows shortcuts, polite LOOI command matching and dashboard passphrases.
 - Improved recall, full-text retrieval, multi-file questions, local memory suggestions and study tools.
-- Added a private live guide and setup instructions for GitHub checkouts.
+- Added a public GitHub Pages demo, Windows setup instructions and browser tests.

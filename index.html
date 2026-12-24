@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Explore Flappy, a local Windows AI companion for Ollama and LOOI. Try the interactive Control Center with sample data, no login required."
+    />
+    <meta name="theme-color" content="#060b18" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Flappy — Your personal AI companion</title>
+    <link rel="icon" href="./dashboard/public/avatar.png" />
+    <link rel="stylesheet" href="./site/style.css" />
+    <script defer src="./site/app.js"></script>
+  </head>
+  <body>
+    <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <symbol id="git" viewBox="0 0 24 24">
+          <path
+            fill="currentColor"
+            stroke="none"
+            d="M12 .7a11.6 11.6 0 0 0-3.68 22.6c.58.1.8-.25.8-.56v-2.2c-3.24.7-3.92-1.38-3.92-1.38-.53-1.34-1.3-1.7-1.3-1.7-1.05-.73.09-.71.09-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.79 2.73 1.27 3.4.97.1-.76.4-1.27.74-1.56-2.59-.3-5.31-1.3-5.31-5.76 0-1.27.46-2.32 1.2-3.13-.12-.3-.52-1.48.12-3.08 0 0 .98-.31 3.2 1.2a11.3 11.3 0 0 1 5.84 0c2.23-1.51 3.2-1.2 3.2-1.2.64 1.6.24 2.78.12 3.08.75.81 1.2 1.86 1.2 3.13 0 4.47-2.72 5.45-5.32 5.74.42.36.8 1.07.8 2.16v3.24c0 .32.2.67.8.56A11.6 11.6 0 0 0 12 .7Z"
+          />
+        </symbol>
+        <symbol id="arrow" viewBox="0 0 24 24">
+          <path d="M3 12h17m-7-7 7 7-7 7" />
+        </symbol>
+        <symbol id="icon-chat" viewBox="0 0 24 24">
+          <path
+            d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 1-2Z M8 9h9m-9 4h5"
+          />
+        </symbol>
+        <symbol id="icon-memory" viewBox="0 0 24 24">
+          <path d="m12 2 10 5-10 5L2 7Zm-10 10 10 5 10-5M2 17l10 5 10-5" />
+        </symbol>
+        <symbol id="icon-book" viewBox="0 0 24 24">
+          <path d="M12 6q-5-3-10-2v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15" />
+        </symbol>
+        <symbol id="icon-task" viewBox="0 0 24 24">
+          <rect x="3" y="3" height="18" width="18" rx="4" />
+          <path d="m7 12 3 3 7-7" />
+        </symbol>
+        <symbol id="icon-pc" viewBox="0 0 24 24">
+          <rect x="2" y="3" width="20" height="14" rx="3" />
+          <path d="M12 17v4m-5 0h10" />
+        </symbol>
+      </defs>
+    </svg>
+    <nav>
+      <div class="wrap bar">
+        <a href="#top" class="brand"
+          ><svg viewBox="0 0 38 36" aria-hidden="true">
+            <path
+              fill="currentColor"
+              stroke="none"
+              d="M2 32 11 9Q13 3 20 3H38L34 10H20Q17 10 16 14H31L27 21H13L9 32Z"
+            /></svg
+          >Flappy</a
+        >
+        <div class="links">
+          <a href="#demo">Live demo</a><a href="#features">Features</a
+          ><a href="#architecture">Architecture</a
+          ><a href="#install">Install</a>
+        </div>
+        <a class="button" href="https://github.com/shahariarfahimdev/Flappy"
+          ><svg><use href="#git" /></svg>GitHub ↗</a
+        >
+      </div>
+    </nav>
+    <main id="top">
+      <header>
+        <div class="wrap hero">
+          <div class="intro">
+            <div class="label"><i></i> FLAPPY 3.0 &nbsp; / &nbsp; WINDOWS</div>
+            <h1>Your personal AI,<br /><em>on your PC.</em></h1>
+            <p>
+              Chat with a local model, study your documents and give your LOOI
+              robot a few useful Windows shortcuts. Flappy puts it all in one
+              Control Center.
+            </p>
+            <div class="row">
+              <a class="button primary" href="#demo"
+                >Try the live demo <svg><use href="#arrow" /></svg></a
+              ><a
+                class="button"
+                href="https://github.com/shahariarfahimdev/Flappy/archive/refs/heads/main.zip"
+                >Download source <span>↓</span></a
+              >
+            </div>
+            <small>Explore with sample data · No account required</small>
+          </div>
+          <div class="art">
+            <div class="orbit"></div>
+            <img
+              width="1254"
+              height="1254"
+              src="./dashboard/public/avatar.png"
+              alt="Flappy, a smiling robot in a blue cap and headphones"
+            />
+          </div>
+        </div>
+      </header>
+      <section class="wrap" id="demo">
+        <div class="line">
+          <div>
+            <div class="label">01 &nbsp; / &nbsp; INTERACTIVE DEMO</div>
+            <h2>Try the Control Center</h2>
+          </div>
+          <button id="reset">Reset demo ↻</button>
+        </div>
+        <p class="note">
+          This browser demo uses sample data and rule-based replies. Nothing is
+          sent to a server or a real device. Reload to start over.
+        </p>
+        <div class="console">
+          <div class="rail">
+            <div class="brand">
+              <img src="./dashboard/public/avatar.png" alt="" />Flappy
+            </div>
+            <div id="tabs" aria-label="Demo sections" role="group">
+              <button data-tab="chat">
+                <svg><use href="#icon-chat" /></svg>AI Chat
+              </button>
+              <button data-tab="memory">
+                <svg><use href="#icon-memory" /></svg>Memory
+              </button>
+              <button data-tab="book">
+                <svg><use href="#icon-book" /></svg>Knowledge
+              </button>
+              <button data-tab="task">
+                <svg><use href="#icon-task" /></svg>Tasks
+              </button>
+              <button data-tab="pc">
+                <svg><use href="#icon-pc" /></svg>Computer
+              </button>
+            </div>
+            <small>Browser session only</small>
+          </div>
+          <div class="desk">
+            <div class="line">
+              <h3 id="title">AI Chat</h3>
+              <span class="tag">SAMPLE MODE</span>
+            </div>
+            <div id="chat" class="pane">
+              <div id="log" role="log" aria-live="polite"></div>
+              <div class="row prompts">
+                <button>Plan my day</button><button>What do I like?</button
+                ><button>Quiz me on Java</button>
+              </div>
+              <form id="ask">
+                <input
+                  aria-label="Chat message"
+                  maxlength="300"
+                  placeholder="Try “Remember I enjoy hiking”"
+                  required
+                /><button class="primary" aria-label="Send message">
+                  <svg><use href="#arrow" /></svg>
+                </button>
+              </form>
+            </div>
+            <div id="memory" class="pane" hidden>
+              <p>Save a preference, then ask “What do I like?” in AI Chat.</p>
+              <form id="remember">
+                <input
+                  aria-label="Preference"
+                  maxlength="150"
+                  placeholder="I prefer short explanations"
+                  required
+                /><button class="primary">Save</button>
+              </form>
+              <div id="facts"></div>
+            </div>
+            <div id="book" class="pane" hidden>
+              <p>Search the example notes and practice with a quiz.</p>
+              <input
+                id="query"
+                aria-label="Search notes"
+                placeholder="Search Java, Git or Flappy"
+              />
+              <div id="notes"></div>
+            </div>
+            <div id="task" class="pane" hidden>
+              <p>
+                Check off finished work. AI Chat uses your remaining tasks to
+                plan the day.
+              </p>
+              <form id="add">
+                <input
+                  aria-label="New task"
+                  maxlength="100"
+                  placeholder="Add a task"
+                  required
+                /><button class="primary">Add</button>
+              </form>
+              <div id="tasks"></div>
+            </div>
+            <div id="pc" class="pane" hidden>
+              <p>
+                Simulate a Windows shortcut. Enable permission, then run the
+                preview. No apps will open.
+              </p>
+              <div id="actions"></div>
+              <p id="result" role="status"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="wrap" id="features">
+        <div class="label">02 &nbsp; / &nbsp; INSTALLED FEATURES</div>
+        <h2>What runs on Windows</h2>
+        <div class="grid">
+          <article>
+            <div class="bars" aria-hidden="true"></div>
+            <h3>Local conversations</h3>
+            <p>
+              Stream answers from Ollama. Choose a personality and review
+              suggestions before saving a permanent memory.
+            </p>
+          </article>
+          <article>
+            <div class="scan" aria-hidden="true">
+              <svg><use href="#icon-book" /></svg>
+            </div>
+            <h3>Study with sources</h3>
+            <p>
+              Index PDFs, notes and code. Ask across files, check numbered
+              passages and generate practice questions.
+            </p>
+          </article>
+          <article>
+            <div class="signal" aria-hidden="true">
+              <svg><use href="#icon-pc" /></svg>
+            </div>
+            <h3>Robot shortcuts</h3>
+            <p>
+              Choose which apps the paired LOOI connector may launch. Emergency
+              stop pauses new actions and AI requests.
+            </p>
+          </article>
+        </div>
+      </section>
+      <section class="wrap" id="architecture">
+        <div class="label">03 &nbsp; / &nbsp; ARCHITECTURE</div>
+        <h2>Where a request goes</h2>
+        <div class="flow">
+          <div>
+            <b>Control Center</b><small>React · 8880</small><b>LOOI Connector</b
+            ><small>Agent SDK · 8879</small>
+          </div>
+          <span>→</span>
+          <div class="core">
+            <b>Flappy</b><small>Node.js · Express</small
+            ><small>Permissions &amp; routing</small>
+          </div>
+          <span>→</span>
+          <div>
+            <b>Ollama</b><small>Local model · 11434</small><b>SQLite</b
+            ><small>Memory &amp; documents</small><b>Windows</b
+            ><small>Approved shortcuts</small>
+          </div>
+        </div>
+        <p class="note">
+          The installed dashboard listens on loopback. Optional OpenAI and
+          Gemini processing requires separate authorization and provider
+          credentials. This website is independent of those services.
+        </p>
+      </section>
+      <section class="wrap" id="install">
+        <div class="label">04 &nbsp; / &nbsp; INSTALLATION</div>
+        <h2>Run Flappy locally</h2>
+        <div class="install">
+          <div>
+            <h3>1. Prepare Windows</h3>
+            <p>
+              Install Git, Node.js 24.19 or later, and Ollama. Obtain the
+              original LOOI Agent SDK 0.1.0-preview.6 archive separately. The
+              source download excludes this required binary.
+            </p>
+            <h3>2. Set up the project</h3>
+            <p>
+              In PowerShell, clone the repository into a new folder. Copy the
+              SDK archive into that folder beside package.json before
+              installing. Keep Ollama running.
+            </p>
+            <h3>3. Unlock the dashboard</h3>
+            <p>
+              Leave the server window open. In another terminal in the project
+              folder, run <code>npm.cmd run key</code>. Paste into
+              <code>127.0.0.1:8880</code> on that PC and clear the clipboard.
+            </p>
+          </div>
+          <div>
+            <div class="terminal">
+              <small>POWERSHELL &nbsp; / &nbsp; SETUP</small>
+              <pre>
+git clone https://github.com/shahariarfahimdev/Flappy.git
+cd Flappy
+# Copy looi-agent-sdk-0.1.0-preview.6.tgz here
+Copy-Item .env.example .env
+npm.cmd ci --ignore-scripts
+npm.cmd run build
+ollama pull llama3.2
+npm.cmd start</pre>
+            </div>
+            <a
+              class="button"
+              href="https://github.com/shahariarfahimdev/Flappy#readme"
+              >Full installation guide ↗</a
+            >
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap line">
+      <span>Flappy · Shahariar Fahim</span
+      ><a
+        href="https://github.com/shahariarfahimdev/Flappy/blob/main/SECURITY.md"
+        >Security ↗</a
+      ><a href="#top">Back to top ↑</a>
+    </footer>
+  </body>
+</html>
