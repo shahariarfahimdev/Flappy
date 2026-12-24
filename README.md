@@ -1,0 +1,119 @@
+# Flappy 3.0 · Personal AI Operating System
+
+**Shahariar Fahim** · Windows · Node 24.19+ · Local control center
+
+Flappy pairs the existing LOOI Agent SDK service with an authenticated web workspace. Ollama and llama3.2 are the defaults. The original V2 avatar is served from `dashboard/public/avatar.png`. This is a single-owner application. Keep the project and all recovery files private.
+
+## Daily use
+
+Open PowerShell in the active installation.
+
+```powershell
+Set-Location "$HOME\Projects\Flappy"
+npm.cmd run status
+npm.cmd run key
+```
+
+Open [Control Center](http://127.0.0.1:8880), paste the key and clear the clipboard. The key command copies the local credential without printing it. Avoid clipboard history and device sync for secrets. Lock the dashboard from the sidebar when finished. Closing a tab alone leaves the session valid for up to 12 hours. Restarting invalidates sessions.
+
+If the service is offline, start it with `npm.cmd start` in a dedicated terminal or `pwsh.exe -NoProfile -File .\scripts\Flappy.ps1 Start` in the background. Stop with `npm.cmd stop` or Ctrl+C in the foreground terminal. The background command writes dated logs. Ollama must be running separately. No installation or paid key is needed for the upgraded working copy.
+
+## Clean installation or rebuild
+
+1. Use Windows with Node.js 24.19 or newer, npm, Git and Ollama. Install the local llama3.2 model separately if absent. Check `ollama list` and the loopback endpoint on 11434.
+2. For a source checkout, place the trusted original `looi-agent-sdk-0.1.0-preview.6.tgz` alongside package.json. It is deliberately outside Git. A preserved copy is in the sibling restricted recovery directory. Check its checksum against the local recovery manifest. Keep an existing .env and agent-data intact.
+3. With Flappy stopped, run `pwsh.exe -NoProfile -File .\scripts\Flappy.ps1 Install`. Equivalent npm steps are `npm.cmd ci --ignore-scripts`, `npm.cmd run build`, `npm.cmd test`. Copy .env.example to .env only on a new installation. Use the original data directory for an existing connector identity.
+4. Start Flappy. The initial run creates a local dashboard key and SQLite schema. Never start an old version against the active data. The task scheduler is optional and disabled unless separately enabled.
+
+## Components
+
+```mermaid
+flowchart LR
+  Browser[Control Center] -->|Session and CSRF| HTTP[Express 8880]
+  Robot[LOOI Connector] -->|Bearer| SDK[LOOI SDK 8879]
+  HTTP --> Policy[Authorization and emergency stop]
+  SDK --> Policy
+  Policy --> Engine[Conversation engine]
+  Policy --> Local[Owner actions]
+  Engine --> DB[(SQLite)]
+  Local --> DB
+  Engine --> Ollama[Ollama 11434]
+  Engine -. explicit approval .-> Cloud[OpenAI or Gemini]
+  SDK --> Store[Private SDK data]
+```
+
+```mermaid
+sequenceDiagram
+  participant U as Owner or connector
+  participant E as Shared engine
+  participant S as SQLite
+  participant M as Selected model
+  U->>E: Validated question
+  E->>E: Check stop, rate, authorization and thread
+  E->>S: Retrieve bounded history, preferences and selected passages
+  S-->>E: Untrusted reference text
+  E->>M: Instructions and context
+  M-->>E: Streamed text
+  E->>E: Filter, verify cancellation and permissions
+  E->>S: Save completed turn if enabled and log timing
+  E-->>U: Reply and document references
+```
+
+### Source map
+
+| Location | Responsibility |
+| --- | --- |
+| agent.mjs | Single-instance lock, process lifecycle, SDK and dashboard |
+| src/brain.mjs, providers.mjs | Queue, deadlines, cancellation, conversation context, adapters and local fallback |
+| src/memory.mjs | Versioned SQLite, migration, search ranking and signed snapshots |
+| src/security.mjs, server.mjs | Validation, authentication, audit events and local APIs |
+| src/knowledge.mjs, pdf.mjs | Plain-text indexing and bounded PDF extraction in a worker |
+| src/integrations.mjs | Explicitly registered local owner actions |
+| dashboard/src | React, TypeScript, Markdown, syntax highlighting, icons, locally bundled fonts |
+| scripts, tests | Windows lifecycle, secret checks, browser and service verification |
+
+## Configuration and features
+
+- **Environment**. Loopback ports come from LOOI_PORT and DASHBOARD_PORT. OLLAMA_HOST accepts only local HTTP on 11434. Defaults for model identifiers, name and memory use .env on initial migration. Later choices are saved in SQLite. The package supplies the running version. Legacy FLAPPY_VERSION, AI_PROVIDER and permission flags cannot change the release, turn on cloud access or enable tools. Keep credentials only in the local environment.
+- **AI Engines**. Test discovery and choose an installed model. OpenAI and Gemini require OPENAI_API_KEY or GEMINI_API_KEY in .env, a service restart, separate authorization and explicit engine selection. Tests for cloud engines contact the vendor model list. Selection applies to both clients. Saved authorization persists across restarts. Revoke in Security Center to cancel pending calls and switch an active cloud engine to Ollama. Optional fallback only retries a failed cloud call locally before receiving any text. Provider model capabilities vary. OpenAI temperature is passed for GPT-4 models. Set timeouts, temperature and token budget here.
+- **Chat**. The default conversation shares the LOOI history. New chats have separate histories. Select a thread, send with Enter, add a line with Shift+Enter, stop, retry, copy or export JSON. Retry adds another turn. Closing a running chat cancels generation. Long answers stream with a small screening delay. The local topics summary extracts recent user topics. Assistant responses never invoke tools.
+- **Memory**. Old JSON messages migrate once into the default thread, using the file modification time because original timestamps were absent. They never become facts automatically. Save a note, preference or fact explicitly in Memory Center. Export JSON contains category and text pairs. Import accepts an array of up to 500 such objects within 512 KB. Duplicates cancel the batch. History is separate. Recall uses lexical matches and recent facts. Turning memory off stops recall and recording of new turns. Existing data remains viewable and manageable. Positive retention days expire older messages. Zero retains history. Clear removes active history and facts, leaving SDK records, original files and backups intact.
+- **Personality Studio**. Choose one of six presets, customize name, style, tone, humor, formality, length and instructions, then save. Instructions cannot change permissions.
+- **Knowledge**. Upload readable TXT, Markdown, JSON, CSV, text PDFs or common source files. Limits are 4 MiB, one million extracted characters per file and 200 PDF pages. The library holds up to 20 million characters. Search for terms, then select Ask. Include matching document terms. Four ranked excerpts at most are sent for a document question. Source numbers refer to passages. Review the cited text for accuracy. Scans need OCR elsewhere. Removing a document deletes indexed text, while earlier replies remain in chat.
+- **Tasks**. Create, edit, filter, prioritize and complete local tasks. Plan my day prepares an editable chat draft with open tasks. Review it before sending. There are no external calendar changes or notifications.
+- **Monitoring**. Overview and Diagnostics show measured connection checks, process uptime, host CPU and RAM, recent request events and successful reply latency. Local connectivity checks run every 30 seconds. Cloud checks are manual. Request counts cover completed, failed and cancelled generations logged since creation of the database. Early denials can appear separately in security events.
+
+## LOOI reconnection
+
+Keep the existing connector paired. Use `npm.cmd run diagnostics` for the SDK read-only check. If pairing is lost, select `agent-data/connect.looi-agent.json` in LOOI Connector. Never paste that file into chat. Connector display name and avatar are configured there. The SDK exposes one default conversation and runs only on loopback. For a physical check, ask the robot which programming language you prefer and confirm the expected answer. Transport success cannot establish robot status. Movement, facial expressions, camera, microphone, battery and sensors are outside this SDK interface.
+
+## Windows operations
+
+Run `pwsh.exe -NoProfile -File .\scripts\Flappy.ps1 ACTION` from this folder. The script uses PowerShell 5.1-compatible syntax. Use an installed host whose policy permits local scripts. Leave execution policy intact. The release machine allowed PowerShell 7 and restricted Windows PowerShell 5.1.
+
+| Action | Behavior |
+| --- | --- |
+| Install | Install locked dependencies, build and test while stopped |
+| Start, Stop, Restart | Background start, targeted authenticated shutdown, restart |
+| Status, Diagnostics | Listener status, sign-in task check or SDK and Ollama diagnostics |
+| Key | Copy the key locally |
+| Backup | Make a signed SQLite snapshot while running |
+| Restore snapshot-N.sqlite | Require explicit RESTORE and verify signature before replacing active data |
+| Update | Update allowed dependency versions while stopped, rebuild, test and audit. Review the lockfile diff |
+| EnableStartup | Requires ENABLE, registers a limited interactive sign-in task, ignores duplicate starts and retries failures three times |
+| DisableStartup | Confirm removal of this installation's scheduled task |
+
+The task uses the registering PowerShell host. No scheduler task was installed during development. Log files are retained under logs. Use npm.cmd run status, npm.cmd run backup, npm.cmd run key, npm.cmd start and npm.cmd stop where script execution is restricted.
+
+## Recovery
+
+In Settings create a snapshot or run `npm.cmd run backup`. The snapshot and matching .mac file stay under backups. Keep runtime/backup.key private and available. Restore through Settings after verifying the selected timestamp. Recovery creates a pre-restore snapshot, verifies integrity, restores messages, memories, tasks, documents and preferences within a transaction, clears cloud approvals and selects Ollama. Audit history and the emergency state are preserved. The snapshot cannot reconstruct SDK authentication. For full recovery see [the release runbook](docs/RECOVERY.md).
+
+## Verification and troubleshooting
+
+- `npm.cmd run build` checks TypeScript and builds static assets. `npm.cmd test` uses disposable storage, loopback listeners and controlled provider doubles. `npm.cmd run browser` needs installed Chrome and verifies desktop/mobile behavior. `npm.cmd run live` needs real local Ollama and exercises the official SDK test with a disposable connector identity and synthetic preference. `npm.cmd run review` checks Git's index for private paths and known secrets.
+- If a port is occupied, check Status and the port owner. Stop only the managed instance or use distinct free ports. Changing LOOI_PORT requires updating the connector. Avoid starting multiple copies.
+- On a missing model, start Ollama and test in AI Engines. Slow local models can require a longer timeout. On failed login, verify the exact numeric loopback URL and copy the current key again. Wait a minute after repeated login failures. To rotate the dashboard key, stop the app, securely archive the existing dashboard.key outside runtime, then restart.
+- If the application fails to start, check Node version, .env, local SDK archive, build output and timestamped logs. Preserve the database, WAL, private keys and SDK directory before repairs. Never reset credentials as a first troubleshooting step.
+
+See [SECURITY.md](SECURITY.md), [CHANGELOG.md](CHANGELOG.md), [verification](docs/VERIFICATION.md) and [LICENSE](LICENSE). Future integrations must have an official API, separately stored credentials, per-operation consent, an explicit handler, cancellation and tests. Calendar, web search, email, weather, notifications and account access are currently unavailable.

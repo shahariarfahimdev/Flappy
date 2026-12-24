@@ -2,11 +2,11 @@
 
 - [x] Inventory v2, environment keys, local ports, SDK interfaces and data layout.
 - [x] Verify extracted pre-upgrade backup byte for byte before editing.
-- [ ] Preserve SDK directory and migrate eight history entries into SQLite.
-- [ ] Share policy, cancellation, provider routing and health across clients.
-- [ ] Build authenticated control center and local data tools.
-- [ ] Exercise failure paths, restore, SDK transport, model and browser.
-- [ ] Document operations, limitations and release checks.
+- [x] Preserve SDK directory and migrate eight history entries into SQLite.
+- [x] Share policy, cancellation, provider routing and health across clients.
+- [x] Build authenticated control center and local data tools.
+- [x] Exercise failure paths, restore, SDK transport, model and browser.
+- [x] Document operations, limitations and release checks.
 - [ ] Owner verifies a new interaction on the physical robot.
 
 ## Upgrade findings
