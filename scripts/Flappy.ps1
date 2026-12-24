@@ -48,6 +48,7 @@ try{
  [void](New-Item -ItemType Directory -Force -Path 'logs')
  switch($Action){
   'Install' {
+   if((Test-Path -LiteralPath 'runtime\control.private') -and (Test-Path -LiteralPath 'node_modules\dotenv') -and (Test-FlappyOnline)){throw 'Stop Flappy before installing.'}
    if(!(Test-Path -LiteralPath 'looi-agent-sdk-0.1.0-preview.6.tgz')){throw 'Restore the original SDK archive first.'}
    if(!(Test-Path -LiteralPath '.env')){Copy-Item -LiteralPath '.env.example' -Destination '.env'}
    Invoke-FlappyNpm @('ci','--ignore-scripts','--no-fund')
@@ -98,7 +99,7 @@ try{
    $trigger=New-ScheduledTaskTrigger -AtLogOn -User $user
    $principal=New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
    $settings=New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
-   $run=New-ScheduledTaskAction -Execute 'powershell.exe' -WorkingDirectory $root -Argument ('-NoProfile -WindowStyle Hidden -File "'+$PSCommandPath+'" RunScheduled')
+   $run=New-ScheduledTaskAction -Execute (Get-Process -Id $PID).Path -WorkingDirectory $root -Argument ('-NoProfile -WindowStyle Hidden -File "'+$PSCommandPath+'" RunScheduled')
    Register-ScheduledTask -TaskName $taskName -Action $run -Principal $principal -Trigger $trigger -Settings $settings -Description 'Flappy local control center'
   }
   'DisableStartup' {

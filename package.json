@@ -9,7 +9,12 @@
     "build": "tsc -p dashboard && vite build dashboard",
     "browser": "node tests/browser.mjs",
     "review": "node scripts/review.mjs",
-    "live": "node tests/live.mjs"
+    "live": "node tests/live.mjs",
+    "key": "node scripts/key.mjs",
+    "stop": "node scripts/manage.mjs stop",
+    "status": "node scripts/manage.mjs status",
+    "backup": "node scripts/manage.mjs backup",
+    "diagnostics": "looi-agent check --config agent-data/connect.looi-agent.json"
   },
   "keywords": [],
   "author": "Shahariar Fahim",

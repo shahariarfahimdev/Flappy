@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, lazy, Suspense } from "react";
 import {
   Plus,
   Download,
@@ -13,8 +13,7 @@ import {
   FileText,
   Check,
 } from "lucide-react";
-import Markdown from "react-markdown";
-import highlight from "rehype-highlight";
+const Answer = lazy(() => import("./Answer"));
 import { type Data, api, time, download, labels } from "./api";
 import { Mark } from "./Companion";
 
@@ -204,14 +203,9 @@ export function Chat({ d, c, target, to, send, report, refresh, go }: Data) {
                 <p>{m.content}</p>
               ) : (
                 <>
-                  <Markdown
-                    skipHtml
-                    rehypePlugins={[highlight]}
-                    disallowedElements={["img", "a"]}
-                    unwrapDisallowed
-                  >
-                    {m.content}
-                  </Markdown>
+                  <Suspense fallback={<p>{m.content}</p>}>
+                    <Answer text={m.content} />
+                  </Suspense>
                   <div className="row">
                     <button
                       title="Copy response"

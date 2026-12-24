@@ -347,8 +347,8 @@ function App() {
               Unlock dashboard
             </button>
             <small>
-              Run <code>.\scripts\Flappy.ps1 Key</code> in the project to copy
-              your local key.
+              Run <code>npm.cmd run key</code> in the project to copy your local
+              key.
             </small>
           </form>
         </section>
@@ -441,7 +441,12 @@ function App() {
             <Menu />
           </button>
           <h2 className="grow">{names[page]}</h2>
-          <span className="live">
+          <span
+            className="live"
+            style={{
+              color: offline || d.stopped ? "var(--red)" : "var(--green)",
+            }}
+          >
             <i />
             {offline ? "Disconnected" : d.stopped ? "Paused" : "Online"}
           </span>

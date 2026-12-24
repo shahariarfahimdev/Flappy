@@ -1,3 +1,4 @@
+import { integrations } from "./integrations.mjs";
 import express from "express";
 import helmet from "helmet";
 import os from "node:os";
@@ -43,6 +44,13 @@ export function dashboard({
   sdk,
   agentReady,
 }) {
+  const tools = integrations(e);
+  tools.register("task", (b) =>
+    s.saveTask(b.value, row.optional().parse(b.id)),
+  );
+  tools.register("index", (name, bytes) =>
+    indexDocument(s, name, bytes, clean, e.permitLocal),
+  );
   const app = express(),
     host = "127.0.0.1:" + ports.web,
     origin = "http://" + host;
@@ -279,7 +287,7 @@ export function dashboard({
       }),
     true,
   );
-  action("task", (b) => s.saveTask(b.value, row.optional().parse(b.id)), true);
+  action("task", (b) => tools.run("task", b), true);
   action(
     "delete",
     (b) => {
@@ -333,13 +341,7 @@ export function dashboard({
       check(!uploading, "Another upload is running", 409);
       uploading = true;
       try {
-        const doc = await indexDocument(
-          s,
-          req.query.name,
-          req.body,
-          clean,
-          e.permitLocal,
-        );
+        const doc = await tools.run("index", req.query.name, req.body);
         s.audit("Document indexed", "dashboard");
         res.json({ doc });
       } finally {
