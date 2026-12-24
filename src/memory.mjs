@@ -120,6 +120,9 @@ export function openStore(root, env, clean) {
         audit("Legacy history imported");
       }
     });
+  db.exec(
+    "PRAGMA temp_store=MEMORY; CREATE VIRTUAL TABLE temp.lookup USING fts5(text,name,tokenize='porter unicode61'); INSERT INTO lookup(rowid,text,name) SELECT c.id,c.text,d.name FROM chunks c JOIN docs d ON d.id=c.doc; CREATE TEMP TRIGGER addPassage AFTER INSERT ON main.chunks BEGIN INSERT INTO lookup(rowid,text,name) VALUES(new.id,new.text,(SELECT name FROM docs WHERE id=new.doc)); END; CREATE TEMP TRIGGER removePassage AFTER DELETE ON main.chunks BEGIN DELETE FROM lookup WHERE rowid=old.id; END;",
+  );
   const config = () => settings.parse(get("settings"));
   const prune = () => {
     const days = config().days;

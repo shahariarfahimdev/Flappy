@@ -16,6 +16,7 @@ import {
   random,
 } from "./security.mjs";
 import { fact, task } from "./memory.mjs";
+import { suggestions } from "./retrieval.mjs";
 import { search, indexDocument } from "./knowledge.mjs";
 
 const row = z.number().int().positive();
@@ -235,6 +236,16 @@ export function dashboard({
       summary: s.summary(thread),
     });
   });
+  app.get("/api/suggestions", (_, res) => res.json(suggestions(s, clean)));
+  app.get("/api/passage/:doc/:part", (req, res) => {
+    const p = s.one(
+      "SELECT text FROM chunks WHERE doc=? AND part=?",
+      row.parse(Number(req.params.doc)),
+      row.parse(Number(req.params.part)),
+    );
+    check(p, "Passage unavailable", 404);
+    res.json(p);
+  });
   app.get("/api/search", (req, res) =>
     res.json(search(s, required().parse(req.query.q))),
   );
@@ -354,8 +365,13 @@ export function dashboard({
     },
   );
   app.post("/api/chat", async (req, res) => {
-    const { thread, text, doc } = z
-      .strictObject({ thread: id, text: required(10000), doc: row.optional() })
+    const { thread, text, doc, cloudConsent } = z
+      .strictObject({
+        thread: id,
+        text: required(10000),
+        doc: z.union([row, z.literal("all")]).optional(),
+        cloudConsent: z.enum(["openai", "gemini"]).optional(),
+      })
       .parse(req.body);
     const controller = new AbortController();
     res.once("close", () => controller.abort());
@@ -370,6 +386,7 @@ export function dashboard({
         thread,
         text,
         doc,
+        cloudConsent,
         signal: controller.signal,
         onText: (partial) => send({ partial }),
       });

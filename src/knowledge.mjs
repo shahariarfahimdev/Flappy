@@ -1,6 +1,5 @@
 import { Worker } from "node:worker_threads";
 import { check } from "./security.mjs";
-import { rank } from "./memory.mjs";
 
 function pdf(bytes) {
   return new Promise((resolve, reject) => {
@@ -60,6 +59,16 @@ export async function indexDocument(store, name, bytes, clean, permit) {
       20000000,
     "Knowledge storage full",
   );
+  for (const d of store.all("SELECT id FROM docs WHERE name=?", name)) {
+    check(
+      store
+        .all("SELECT text FROM chunks WHERE doc=? ORDER BY part", d.id)
+        .map((x) => x.text)
+        .join("") !== text,
+      "Already indexed",
+      409,
+    );
+  }
   return store.transaction(() => {
     const id = store.run(
       "INSERT INTO docs(name,time) VALUES(?,?)",
@@ -76,11 +85,4 @@ export async function indexDocument(store, name, bytes, clean, permit) {
     return id;
   });
 }
-export function search(store, q, doc) {
-  const rows = store.all(
-    "SELECT doc,part,text,name FROM chunks JOIN docs ON docs.id=doc WHERE (? IS NULL OR doc=?)",
-    doc ?? null,
-    doc ?? null,
-  );
-  return rank(rows, q).slice(0, 15);
-}
+export { search } from "./retrieval.mjs";

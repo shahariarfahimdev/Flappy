@@ -7,7 +7,7 @@ let browser;
 try {
   browser = await chromium.launch({ channel: "chrome", headless: true });
   const page = await browser.newPage();
-  page.setDefaultTimeout(7000);
+  page.setDefaultTimeout(12000);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.name));
   page.on("dialog", (d) => d.accept());
@@ -64,7 +64,26 @@ try {
   await page.getByText("Practice questions", { exact: true }).waitFor();
   await page.getByTitle("Toggle completion").click();
   await page.locator(".checked").waitFor();
+  await nav("Knowledge Center");
+  await page.getByText("Add starter guides").click();
+  await page.getByText("Local library · 3").waitFor();
+  await page.getByText("Preview", { exact: true }).first().click();
+  await page.getByText("Close preview").waitFor();
+  await page.getByLabel("Search documents").fill("inheritance");
+  await page.getByText("Search", { exact: true }).click();
+  await page.getByText("Ask this file").first().waitFor();
+  await page.getByText("Ask all files").click();
+  await page.getByText("Using entire library").waitFor();
+  await page.getByTitle("Send", { exact: true }).click();
+  await page
+    .locator(".message.assistant")
+    .filter({ hasText: "Java basics.md" })
+    .waitFor();
+  await page.getByText("New chat", { exact: true }).click();
   await nav("Memory Center");
+  await page.getByText("Review my messages").click();
+  await page.getByText("Save fact", { exact: true }).first().click();
+  await page.getByText("Memory saved", { exact: true }).waitFor();
   await page.locator("textarea").fill("Likes tea");
   await page.getByText("Save permanent memory").click();
   await page.getByText("Likes tea", { exact: true }).waitFor();

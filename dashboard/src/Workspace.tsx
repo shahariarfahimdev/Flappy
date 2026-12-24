@@ -61,6 +61,16 @@ export function Chat({ d, c, target, to, send, report, refresh, go }: Data) {
   }, [messages, partial]);
   async function ask(text: string) {
     if (busy || !text.trim()) return;
+    if (
+      doc &&
+      c.provider !== "ollama" &&
+      !confirm(
+        "Share up to six passages, chat and saved context with " +
+          labels[c.provider] +
+          " for this question?",
+      )
+    )
+      return;
     const next = [...messages, { role: "user", content: text }];
     put(next);
     write("");
@@ -69,7 +79,12 @@ export function Chat({ d, c, target, to, send, report, refresh, go }: Data) {
     try {
       const answer = await api(
         "chat",
-        { thread, text, doc },
+        {
+          thread,
+          text,
+          doc,
+          cloudConsent: doc && c.provider !== "ollama" ? c.provider : undefined,
+        },
         controller.current.signal,
         stream,
       );
@@ -168,7 +183,12 @@ export function Chat({ d, c, target, to, send, report, refresh, go }: Data) {
           </select>
           {!c.memory && <small>History and recall paused</small>}
           {doc && (
-            <span>Using {d.docs.find((x: Data) => x.id === doc)?.name}</span>
+            <span>
+              Using{" "}
+              {doc === "all"
+                ? "entire library"
+                : d.docs.find((x: Data) => x.id === doc)?.name}
+            </span>
           )}
         </div>
         {summary && (
@@ -381,6 +401,7 @@ export function Records({ page, d, send, go, c }: Data) {
           )}
         </div>
       </div>
+      {!tasks && <Review {...{ c, d, send, change }} />}
       <div className="split wide">
         <section>
           <div className="row">
@@ -571,111 +592,325 @@ export function Records({ page, d, send, go, c }: Data) {
     </>
   );
 }
-export function Knowledge({ d, send, go }: Data) {
+function Review({ c, d, send, change }: Data) {
+  const [items, set] = useState<Data[] | null>(null);
+  const suggestions = items?.filter(
+    (m) =>
+      !d.facts.some((f: Data) => f.text.toLowerCase() === m.text.toLowerCase()),
+  );
+  return (
+    <section>
+      <div className="line">
+        <h2>
+          <BookOpen />
+          Memory suggestions
+        </h2>
+        <button
+          disabled={!c.memory || d.stopped}
+          onClick={async () => set(await api("suggestions"))}
+        >
+          Review my messages
+        </button>
+      </div>
+      <p>
+        {c.memory
+          ? "Find preferences in your last 250 short messages across chats. Only facts you save become permanent."
+          : "Enable memory in Settings to review suggestions."}
+      </p>
+      {suggestions && !suggestions.length && (
+        <p>No new suggestions. Add your own memory below.</p>
+      )}
+      {c.memory &&
+        suggestions?.map((m) => (
+          <div className="event" key={m.text} style={{ flexWrap: "wrap" }}>
+            <div className="grow" style={{ flexBasis: 200 }}>
+              {m.text}
+              <small>{m.category}</small>
+            </div>
+            <button
+              onClick={() => {
+                change(m);
+                document
+                  .querySelector<HTMLTextAreaElement>("textarea")
+                  ?.focus();
+              }}
+            >
+              Edit first
+            </button>
+            <button
+              className="primary"
+              onClick={async () => {
+                await send("fact", { value: m }, "Memory saved");
+              }}
+            >
+              Save fact
+            </button>
+            <button
+              className="icon"
+              onClick={() => set(suggestions.filter((x) => x !== m))}
+            >
+              Skip
+            </button>
+          </div>
+        ))}
+      <div className="row">
+        {[
+          "My favorite programming language is ",
+          "My goal is ",
+          "I prefer answers that ",
+        ].map((text) => (
+          <button
+            key={text}
+            onClick={() => {
+              change({
+                category: text.includes("goal") ? "Personal" : "Preference",
+                text,
+              });
+              document.querySelector<HTMLTextAreaElement>("textarea")?.focus();
+            }}
+          >
+            {text}…
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+const starters = [
+  [
+    "Java basics.md",
+    "Java study notes\n\nA class defines fields and methods. An object is an instance of a class. A constructor initializes a new object. Encapsulation keeps internal state behind a public API.\n\nInheritance lets a subclass extend a superclass. An interface describes a contract. Polymorphism lets code use that contract with different implementations. For example, a List<String> can reference an ArrayList<String> or a LinkedList<String>.\n\nUse equals to compare String contents. The == operator compares object references. For nullable strings, Objects.equals handles null safely.\n\nPractice: Implement a Shape interface with an area method, then create Circle and Rectangle classes. Test each area and explain how the same method call uses different implementations.",
+  ],
+  [
+    "Flappy handbook.md",
+    "Flappy quick guide\n\nAI Chat shares the default conversation with LOOI. New chats keep separate histories. Save a preference in Memory Center to recall it across chats. Conversation history is separate from permanent memories.\n\nComputer Control has separate permissions for each shortcut. Dashboard only allows the Run button. Dashboard + LOOI enables spoken requests through the paired connector. Try Open calculator after enabling it. Lock computer needs dashboard confirmation.\n\nKnowledge Center indexes uploaded text locally. Ask about one file or search the whole library. Compare generated answers to the passage previews. Emergency stop pauses generation and new computer actions until you resume.",
+  ],
+  [
+    "Java interview practice.md",
+    "Interview practice\n\nExplain why a HashMap needs consistent equals and hashCode methods. Equal keys must have the same hash code. Unequal keys can share a hash code. Avoid changing fields used by a key while it is in the map.\n\nFor a sorted array, binary search repeatedly eliminates half of the remaining search interval. Its time complexity is O(log n). Test empty arrays, duplicate elements, missing values and both endpoints.\n\nExplain the difference between an interface and an abstract class. Interfaces can define default methods. Abstract classes can hold instance state and define constructors. A Java class can implement multiple interfaces and extend only one class.",
+  ],
+];
+export function Knowledge({ d, go, refresh, report }: Data) {
+  const file = useRef<HTMLInputElement>(null);
   const [q, set] = useState(""),
     [results, put] = useState<Data[] | null>(null),
-    [busy, loading] = useState(false);
-  const file = useRef<HTMLInputElement>(null);
+    [busy, status] = useState(""),
+    [preview, show] = useState<Data | null>(null),
+    [errors, fail] = useState<string[]>([]);
+  const missing = starters.filter(
+    ([name]) => !d.docs.some((doc: Data) => doc.name === name),
+  );
+  const ask = (doc: any, prompt: string) =>
+    go(1, { thread: crypto.randomUUID(), doc, prompt });
+  async function upload(files: File[]) {
+    if (!files.length || busy) return;
+    const issues: string[] = [];
+    let count = 0;
+    try {
+      for (const f of files) {
+        status("Indexing " + f.name);
+        try {
+          if (f.size > 4194304) throw Error("File exceeds 4 MB");
+          await api("upload?name=" + encodeURIComponent(f.name), f);
+          count++;
+        } catch (e: any) {
+          issues.push(f.name + " · " + e.message);
+        }
+      }
+      await refresh();
+      put(null);
+      fail(issues);
+      report(count + " indexed · " + issues.length + " skipped");
+    } finally {
+      status("");
+    }
+  }
+  async function read(doc: Data, part: number) {
+    const p = await api("passage/" + doc.id + "/" + part);
+    show({ ...doc, part, text: p.text });
+  }
   return (
     <>
-      <section>
+      <section
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => {
+          e.preventDefault();
+          if (!d.stopped) void upload(Array.from(e.dataTransfer.files));
+        }}
+      >
         <div className="line">
-          <h2>Local library · {d.docs.length}</h2>
+          <h2>
+            <BookOpen /> Local library · {d.docs.length}
+          </h2>
           <button
-            disabled={busy}
+            disabled={!!busy || d.stopped}
             className="primary"
             onClick={() => file.current?.click()}
           >
             <Upload />
-            {busy ? "Indexing…" : "Upload document"}
+            Upload documents
           </button>
         </div>
         <p>
-          TXT, Markdown, PDF, JSON, CSV and source code · 4 MB per file. Indexed
-          passages stay local until you ask a question using the selected
-          engine.
+          Drop files here or select several at once. TXT, Markdown, PDF, JSON,
+          CSV and code · 4 MB each · 10 uploads per minute.
         </p>
         <input
-          type="file"
-          ref={file}
           hidden
-          onChange={async (ev) => {
-            const f = ev.target.files?.[0];
-            ev.target.value = "";
-            if (!f) return;
-            loading(true);
-            try {
-              await send(
-                "upload?name=" + encodeURIComponent(f.name),
-                f,
-                "Document indexed",
-              );
-              put(null);
-            } finally {
-              loading(false);
-            }
+          type="file"
+          multiple
+          ref={file}
+          onChange={(e) => {
+            void upload(Array.from(e.target.files || []));
+            e.target.value = "";
           }}
         />
+        {busy && <p role="status">{busy}</p>}
+        {errors.map((error, i) => (
+          <p key={i}>{error}</p>
+        ))}
+        {missing.length > 0 && (
+          <details open={!d.docs.length}>
+            <summary>Starter library · {missing.length} available</summary>
+            <p>{missing.map(([name]) => name).join(" · ")}</p>
+            <button
+              disabled={!!busy || d.stopped}
+              onClick={() =>
+                upload(missing.map(([name, text]) => new File([text], name)))
+              }
+            >
+              Add starter guides
+            </button>
+          </details>
+        )}
+      </section>
+      <section>
+        <div className="line">
+          <h2>Ask your library</h2>
+          <small>
+            {labels[d.cfg.provider]} ·{" "}
+            {d.cfg.provider === "ollama" ? "Local" : "Cloud"}
+          </small>
+        </div>
+        <p>
+          Search locally or draft a question in chat. Answers use up to six
+          retrieved passages. Long documents and large collections are sampled.
+        </p>
         <form
           className="row"
-          onSubmit={async (ev) => {
-            ev.preventDefault();
-            put(await api("search?q=" + encodeURIComponent(q)));
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (q.trim()) put(await api("search?q=" + encodeURIComponent(q)));
           }}
         >
           <input
-            required
-            className="grow"
+            maxLength={200}
             aria-label="Search documents"
+            className="grow"
+            placeholder="How does Java inheritance work?"
             value={q}
             onChange={(e) => {
               set(e.target.value);
               put(null);
             }}
-            placeholder="Search indexed passages…"
           />
-          <button>Search</button>
+          <button disabled={!q.trim()}>Search</button>
+          <button
+            className="primary"
+            type="button"
+            disabled={!d.docs.length || d.stopped}
+            onClick={() => ask("all", q)}
+          >
+            Ask all files
+          </button>
         </form>
-        {results?.length === 0 && <p>No passages matched.</p>}
-        {(results || d.docs).map((r: Data, i: number) => (
-          <div className="event" key={i}>
-            <FileText />
-            <div className="grow">
-              <b>{r.name}</b>
-              <small>
-                {results
-                  ? "Passage " + r.part
-                  : r.parts + " passages · " + time(r.time)}
-              </small>
-              {results && <p>{r.text}</p>}
-            </div>
+        {results && (
+          <>
+            <p>{results.length} matching passages shown</p>
+            {results.map((r) => (
+              <div key={r.doc + "-" + r.part}>
+                <b>
+                  {r.name} · Passage {r.part}
+                </b>
+                <p>{r.text}</p>
+                <button onClick={() => ask(r.doc, q)}>Ask this file</button>
+              </div>
+            ))}
+          </>
+        )}
+      </section>
+      {d.docs.map((r: Data) => (
+        <section key={r.id}>
+          <div className="line">
+            <h2>
+              <FileText />
+              {r.name}
+            </h2>
             <button
-              onClick={() =>
-                go(1, {
-                  thread: crypto.randomUUID(),
-                  doc: r.doc || r.id,
-                  prompt: q,
-                })
-              }
+              className="icon"
+              title="Remove document"
+              onClick={async () => {
+                if (confirm("Remove " + r.name + " and its passages?")) {
+                  await api("delete", { table: "docs", id: r.id });
+                  put(null);
+                  show(null);
+                  await refresh();
+                }
+              }}
             >
-              <BookOpen />
-              Ask
+              <Trash2 />
             </button>
-            {!results && (
+          </div>
+          <p>
+            {r.parts} {r.parts === 1 ? "passage" : "passages"} · {time(r.time)}
+          </p>
+          <div className="row">
+            <button
+              onClick={() => (preview?.id === r.id ? show(null) : read(r, 1))}
+            >
+              {preview?.id === r.id ? "Close preview" : "Preview"}
+            </button>
+            <button onClick={() => ask(r.id, q)}>Ask</button>
+            {["Summarize", "Quiz me", "Flashcards"].map((label, i) => (
               <button
-                title="Remove document"
-                className="icon"
+                key={label}
                 onClick={() =>
-                  confirm("Delete indexed passages?") &&
-                  send("delete", { table: "docs", id: r.id }, "Removed")
+                  ask(
+                    r.id,
+                    [
+                      "Summarize the key points and cite your sources.",
+                      "Quiz me on this document one question at a time.",
+                      "Make five flashcards from this document.",
+                    ][i],
+                  )
                 }
               >
-                <Trash2 />
+                {label}
               </button>
-            )}
+            ))}
           </div>
-        ))}
-      </section>
+          {preview?.id === r.id && preview && (
+            <>
+              <p style={{ whiteSpace: "pre-wrap" }}>{preview.text}</p>
+              <div className="row">
+                <button
+                  disabled={preview.part <= 1}
+                  onClick={() => read(r, preview.part - 1)}
+                >
+                  Previous
+                </button>
+                Passage {preview.part} of {r.parts}
+                <button
+                  disabled={preview.part >= r.parts}
+                  onClick={() => read(r, preview.part + 1)}
+                >
+                  Next
+                </button>
+              </div>
+            </>
+          )}
+        </section>
+      ))}
     </>
   );
 }
