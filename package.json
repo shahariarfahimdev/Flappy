@@ -1,17 +1,1 @@
-{
-  "name": "flappy",
-  "version": "1.0.0",
-  "description": "Flappy - Your Personal AI Assistant",
-  "main": "agent.mjs",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node agent.mjs"
-  },
-  "keywords": [],
-  "author": "Shahariar Fahim",
-  "license": "ISC",
-  "type": "module",
-  "dependencies": {
-    "@looi/agent-sdk": "file:looi-agent-sdk-0.1.0-preview.6.tgz"
-  }
-}
+{"name":"flappy","version":"2.0.0","type":"module","private":true,"scripts":{"start":"node --env-file-if-exists=.env agent.mjs"},"dependencies":{"@looi/agent-sdk":"file:looi-agent-sdk-0.1.0-preview.6.tgz"}}
