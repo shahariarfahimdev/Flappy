@@ -117,3 +117,7 @@ In Settings create a snapshot or run `npm.cmd run backup`. The snapshot and matc
 - If the application fails to start, check Node version, .env, local SDK archive, build output and timestamped logs. Preserve the database, WAL, private keys and SDK directory before repairs. Never reset credentials as a first troubleshooting step.
 
 See [SECURITY.md](SECURITY.md), [CHANGELOG.md](CHANGELOG.md), [verification](docs/VERIFICATION.md) and [LICENSE](LICENSE). Future integrations must have an official API, separately stored credentials, per-operation consent, an explicit handler, cancellation and tests. Calendar, web search, email, weather, notifications and account access are currently unavailable.
+
+## Computer Control
+
+Use the Computer Control page to enable individual Windows shortcuts. Each starts off. Dashboard only allows the Run button. Dashboard + LOOI also accepts the exact shortcut title from the authenticated connector, optionally prefixed with Flappy. Anyone able to speak through the connector can trigger enabled shortcuts. Model output, chat and documents cannot run them. Lock computer requires dashboard confirmation. Check Diagnostics for requests. A dispatch event confirms submission only. Emergency stop blocks new requests. Already launched applications stay open. Permissions persist independently of data snapshot restore.

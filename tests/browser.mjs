@@ -51,8 +51,13 @@ try {
           fullPage: true,
         });
     }
-    console.log("12 pages checked at width", width);
+    console.log("13 pages checked at width", width);
   }
+  await nav("Computer Control");
+  const permission = page.getByLabel("Open calculator permission");
+  await permission.selectOption("dashboard");
+  await page.locator(".event button:enabled").first().waitFor();
+  await permission.selectOption("off");
   await nav("Task Manager");
   await page.getByLabel("Title", { exact: true }).fill("Practice questions");
   await page.getByText("Save task").click();

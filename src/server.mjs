@@ -42,6 +42,7 @@ export function dashboard({
   control,
   pkg,
   sdk,
+  desktop,
   agentReady,
 }) {
   const tools = integrations(e);
@@ -180,6 +181,7 @@ export function dashboard({
     );
     res.json({
       csrf: res.locals.csrf,
+      desktop: desktop.list(),
       cfg,
       counts,
       cloud: e.cloud(),
@@ -251,6 +253,8 @@ export function dashboard({
       res.json(result ?? { ok: true });
     });
   }
+  action("desktop/access", (b) => desktop.configure(b));
+  action("desktop/run", (b) => desktop.run(b), true);
   action("stop", (b) => e.stop(z.boolean().parse(b.stopped)));
   action("cloud", (b) =>
     e.authorize(provider.parse(b.provider), z.boolean().parse(b.allow)),
@@ -390,17 +394,15 @@ export function dashboard({
       try {
         s.audit("HTTP " + status, status < 500 ? "security" : "system");
       } catch {}
-    res
-      .status(status)
-      .json({
-        error: err.safe
-          ? err.message
-          : status === 413
-            ? "Payload too large"
-            : status === 400
-              ? "Invalid input"
-              : "Operation failed",
-      });
+    res.status(status).json({
+      error: err.safe
+        ? err.message
+        : status === 413
+          ? "Payload too large"
+          : status === 400
+            ? "Invalid input"
+            : "Operation failed",
+    });
   });
   return { app, dispose: () => clearInterval(sample) };
 }

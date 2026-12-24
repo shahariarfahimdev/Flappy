@@ -1,3 +1,4 @@
+import { computer } from "./src/computer.mjs";
 import dotenv from "dotenv";
 import fs from "node:fs";
 import net from "node:net";
@@ -79,7 +80,9 @@ export async function start({
   try {
     store = openStore(root, env, clean);
     engine = createEngine(store, adapters, clean);
+    const desktop = computer(store, engine);
     web = dashboard({
+      desktop,
       root,
       dist,
       store,
@@ -111,6 +114,9 @@ export async function start({
       execute: async ({ text, emit, signal }) => {
         try {
           engine.permitLocal();
+          signal.throwIfAborted();
+          const shortcut = desktop.voice(text);
+          if (shortcut) return await shortcut;
           emit({ status: "running", text: "Flappy is thinking..." });
           const body = await engine.enqueue({ text, signal, source: "looi" });
           signal.throwIfAborted();

@@ -1,3 +1,4 @@
+import { Computer } from "./Computer";
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -12,6 +13,7 @@ import {
   ShieldCheck,
   Activity,
   Settings,
+  Monitor,
   Info,
   PanelLeft,
   Sun,
@@ -53,6 +55,7 @@ const names = [
   "Diagnostics",
   "Settings",
   "About",
+  "Computer Control",
 ];
 const icons = [
   LayoutDashboard,
@@ -67,6 +70,7 @@ const icons = [
   Activity,
   Settings,
   Info,
+  Monitor,
 ];
 const groups: Data = { 0: "Workspace", 5: "Tools", 8: "System" };
 export function Events({ rows }: { rows: Data[] }) {
@@ -390,7 +394,8 @@ function App() {
           </div>
         </div>
         <nav>
-          {names.map((n, i) => {
+          {[0, 1, 2, 3, 4, 5, 12, 6, 7, 8, 9, 10, 11].map((i) => {
+            const n = names[i];
             const Icon = icons[i];
             return (
               <React.Fragment key={n}>
@@ -494,6 +499,8 @@ function App() {
             <Knowledge {...props} />
           ) : page === 4 || page === 10 ? (
             <Preferences {...props} />
+          ) : page === 12 ? (
+            <Computer {...props} />
           ) : (
             <Operations {...props} />
           )}
