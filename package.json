@@ -7,7 +7,9 @@
     "start": "node agent.mjs",
     "test": "node --test tests/*.test.mjs",
     "build": "tsc -p dashboard && vite build dashboard",
-    "browser": "node tests/browser.mjs"
+    "browser": "node tests/browser.mjs",
+    "review": "node scripts/review.mjs",
+    "live": "node tests/live.mjs"
   },
   "keywords": [],
   "author": "Shahariar Fahim",
@@ -42,5 +44,6 @@
   },
   "engines": {
     "node": ">=24.19.0"
-  }
+  },
+  "private": true
 }

@@ -2,6 +2,22 @@ import { check, required, limiter } from "./security.mjs";
 import { search } from "./knowledge.mjs";
 
 export function createEngine(store, adapters, clean) {
+  let queue = Promise.resolve(),
+    pending = 0,
+    epoch = 0;
+  async function enqueue(input) {
+    permitLocal();
+    check(pending < 4, "Flappy is busy. Please try again shortly.", 409);
+    const current = epoch;
+    pending++;
+    const job = queue.then(() => {
+      check(epoch === current, "Request cancelled", 409);
+      input.signal.throwIfAborted();
+      return ask(input);
+    });
+    queue = job.catch(() => {}).finally(() => pending--);
+    return job;
+  }
   const active = new Map(),
     limit = limiter(),
     health = {};
@@ -17,6 +33,7 @@ export function createEngine(store, adapters, clean) {
     check(adapters.configured(p), "Missing provider key", 422);
   }
   function cancel() {
+    epoch++;
     for (const controller of active.values()) controller.abort();
   }
   function stop(value) {
@@ -126,7 +143,12 @@ export function createEngine(store, adapters, clean) {
         excerpts: sources.map((s, i) => ({ citation: i + 1, text: s.text })),
       });
       const messages = [
-        { role: "system", content: system },
+        {
+          role: "system",
+          content:
+            system +
+            (source === "looi" ? " Give short, speech-friendly answers." : ""),
+        },
         ...history.messages,
         {
           role: "user",
@@ -192,6 +214,7 @@ export function createEngine(store, adapters, clean) {
   }
   return {
     ask,
+    enqueue,
     stop,
     stopped,
     health,

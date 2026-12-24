@@ -33,7 +33,11 @@ export async function start({
   const directory = path.join(root, "agent-data");
   const login = key(path.join(runtime, "dashboard.key")),
     control = random();
-  const clean = protect(root, env);
+  const filter = protect(root, env);
+  const clean = (value) =>
+    typeof value === "string" && value.includes(control)
+      ? "[redacted]"
+      : filter(value);
   let ready = false,
     server,
     agent,
@@ -108,7 +112,7 @@ export async function start({
         try {
           engine.permitLocal();
           emit({ status: "running", text: "Flappy is thinking..." });
-          const body = await engine.ask({ text, signal, source: "looi" });
+          const body = await engine.enqueue({ text, signal, source: "looi" });
           signal.throwIfAborted();
           return { body };
         } catch (err) {

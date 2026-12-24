@@ -94,9 +94,23 @@ export function dashboard({
       !req.headers.origin &&
       same(req.get("X-Control"), control)
     ) {
-      res.json({ ok: true });
-      setImmediate(shutdown);
-      return;
+      const command = req.get("X-Action");
+      if (command === "stop") {
+        res.json({ ok: true });
+        setImmediate(shutdown);
+        return;
+      }
+      e.permitLocal();
+      if (command === "backup") return res.json({ name: s.backup() });
+      check(
+        command === "restore" &&
+          !uploading &&
+          [...e.active.keys()].every((k) => k.startsWith("probe:")),
+        "Cannot restore now",
+        409,
+      );
+      s.restore(req.get("X-Snapshot"));
+      return res.json({ ok: true });
     }
     if (req.method !== "GET" && req.method !== "HEAD")
       check(
