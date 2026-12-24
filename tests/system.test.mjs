@@ -264,3 +264,34 @@ test("duplicate process and port conflicts fail safely", async (t) => {
   );
   assert.equal(server.listening, true);
 });
+
+test("external links may open the home page only as a top-level navigation", async (t) => {
+  const { url } = await setup(t);
+  const { get } = await import("node:http");
+  const status = (route, dest = "document", more = {}) =>
+    new Promise((resolve, reject) => {
+      get(
+        url + route,
+        {
+          headers: {
+            "Sec-Fetch-Site": "cross-site",
+            "Sec-Fetch-Mode": "navigate",
+            "Sec-Fetch-Dest": dest,
+            ...more,
+          },
+        },
+        (res) => {
+          res.resume();
+          resolve(res.statusCode);
+        },
+      ).on("error", reject);
+    });
+  assert.equal(await status("/"), 200);
+  assert.equal(await status("/api/state"), 403);
+  assert.equal(await status("/", "iframe"), 403);
+  assert.equal(await status("/", "document", { Host: "example.org" }), 403);
+  assert.equal(
+    await status("/", "document", { "Sec-Fetch-Mode": "cors" }),
+    403,
+  );
+});

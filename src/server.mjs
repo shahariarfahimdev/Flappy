@@ -94,7 +94,11 @@ export function dashboard({
     check(
       req.headers.host === host &&
         (!req.headers.origin || req.headers.origin === origin) &&
-        req.headers["sec-fetch-site"] !== "cross-site",
+        (req.headers["sec-fetch-site"] !== "cross-site" ||
+          (req.method === "GET" &&
+            req.path === "/" &&
+            req.headers["sec-fetch-mode"] === "navigate" &&
+            req.headers["sec-fetch-dest"] === "document")),
       "Origin denied",
       403,
     );
