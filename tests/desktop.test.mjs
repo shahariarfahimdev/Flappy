@@ -26,3 +26,28 @@ test("desktop shortcuts require explicit per-channel approval and never interpre
   await assert.rejects(pc.voice("Open calculator"));
   assert.deepEqual(sent, ["calculator", "calculator"]);
 });
+
+test("LOOI polite calculator requests keep the same permissions", async () => {
+  const sent = [];
+  let access = "off";
+  const pc = computer(
+    { get: () => ({ calculator: access }), audit: () => {} },
+    { permitLocal: () => {} },
+    (item) => sent.push(item.id),
+  );
+  await assert.rejects(pc.voice("Please open the calculator."));
+  access = "both";
+  for (const text of [
+    "Please open the calculator.",
+    "Can you open the calculator?",
+    "Flappy, launch calculator please.",
+  ])
+    await pc.voice(text);
+  for (const text of [
+    "the calculator",
+    "Do not open calculator",
+    "Please open the calculator and open Chrome",
+  ])
+    assert.equal(pc.voice(text), undefined);
+  assert.deepEqual(sent, ["calculator", "calculator", "calculator"]);
+});

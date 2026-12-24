@@ -5,7 +5,7 @@ try {
   const key = fs
     .readFileSync(new URL("../runtime/dashboard.key", import.meta.url), "utf8")
     .trim();
-  if (!/^[\w-]{43}$/.test(key)) throw Error();
+  if (!/^(?:[\w-]{43}|(?:[a-z]{2,6}-){4}\d{4})$/.test(key)) throw Error();
   execFileSync(path.join(process.env.SystemRoot, "System32", "clip.exe"), [], {
     input: Buffer.from(key, "ascii"),
     stdio: ["pipe", "ignore", "ignore"],

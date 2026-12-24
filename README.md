@@ -1,8 +1,39 @@
-# Flappy 3.0 · Personal AI Operating System
+<p align="center"><img src="dashboard/public/avatar.png" width="148" alt="Flappy"></p>
 
-**Shahariar Fahim** · Windows · Node 24.19+ · Local control center
+# Flappy · Personal AI Control Center
 
-Flappy pairs the existing LOOI Agent SDK service with an authenticated web workspace. Ollama and llama3.2 are the defaults. The original V2 avatar is served from `dashboard/public/avatar.png`. This is a single-owner application. Keep the project and all recovery files private.
+**A local Windows assistant for Shahariar Fahim, with Ollama, LOOI, and a private knowledge library.**
+
+[Live owner’s guide](https://flappy-guide-sf-68606.woollycanopy2.chatgpt.site) · [Open the local dashboard](http://127.0.0.1:8880/) · [Security](SECURITY.md) · [Recovery](docs/RECOVERY.md) · [Changelog](CHANGELOG.md)
+
+The hosted guide provides an interactive command reference and a preview. Sign in with the owner account. The dashboard runs on the Windows PC where Flappy is installed. Its loopback link always points to the device opening it. The hosted guide cannot reach your robot, read your library or control Windows.
+
+![Flappy Control Center in an isolated test environment](docs/control-center.png)
+
+*Preview from a test instance. Its activity, ports and metrics are sample values.*
+
+## What you can do
+
+| Area | Features |
+| --- | --- |
+| AI Chat and AI Engines | Stream replies, retry, copy, export and select a local or explicitly authorized cloud model |
+| Memory Center and Personality Studio | Review message-based suggestions, approve preferences, customize tone and choose presets |
+| Knowledge Center | Upload multiple documents, preview passages, search with SQLite FTS5, study with quizzes or flashcards and ask across files |
+| Task Manager | Plan the day using priorities, categories, due dates and completion filters |
+| LOOI and Computer Control | Check the connector and grant individual Windows shortcuts to the dashboard or paired connector |
+| Overview, Security, Diagnostics, Settings and About | Inspect latency, audit events, permissions and backups. Pause AI and shortcuts with emergency stop |
+
+## Start from GitHub
+
+For a new installation, clone the private repository into an empty directory. Keep the existing working copy if you already use Flappy.
+
+```powershell
+gh repo clone shahariarfahimdev/Flappy
+Set-Location .\Flappy
+```
+
+**Required local dependency** — obtain the original LOOI Agent SDK preview.6 archive from your authorized distribution or private recovery set before installing. The SDK binary, device identity, real .env, login keys, memories, documents, logs and backups stay outside the repository. The instructions below cover installation and recovery.
+
 
 ## Daily use
 

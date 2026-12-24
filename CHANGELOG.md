@@ -19,3 +19,9 @@ Archived V2 branch from Flappy-2.0.zip, identical to the separate extracted fold
 ## 1.0.0
 
 Original SDK echo demo from Flappy-V1-Backup.zip. The recovered source tag excludes the connection secrets, task records and SDK binary. The connectivity use case now has official read-only and isolated inference checks. Echoing and logging private messages were omitted.
+
+## After the 3.0.0 tag
+
+- Added opt-in Windows shortcuts, polite LOOI command matching and dashboard passphrases.
+- Improved recall, full-text retrieval, multi-file questions, local memory suggestions and study tools.
+- Added a private live guide and setup instructions for GitHub checkouts.

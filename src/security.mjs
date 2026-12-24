@@ -16,7 +16,7 @@ export function key(file) {
   if (!fs.existsSync(file))
     fs.writeFileSync(file, random(), { flag: "wx", mode: 0o600 });
   const s = fs.readFileSync(file, "utf8").trim();
-  check(/^[\w-]{43}$/.test(s), "Invalid local key");
+  check(/^[\w-]{43}$/.test(s) || (path.basename(file) === "dashboard.key" && /^(?:[a-z]{2,6}-){4}\d{4}$/.test(s)), "Invalid local key");
   return s;
 }
 const sensitive =

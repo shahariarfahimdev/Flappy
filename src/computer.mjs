@@ -13,7 +13,7 @@ const code = [
   join(home, "AppData/Local/Programs/Microsoft VS Code/Code.exe"),
   join(pf, "Microsoft VS Code/Code.exe"),
 ].find((x) => fs.existsSync(x));
-const ps = join(pf, "PowerShell/7/pwsh.exe");
+const ps = process.env.FLAPPY_PWSH || join(pf, "PowerShell/7/pwsh.exe");
 const helper = join(import.meta.dirname, "../scripts/Desktop.ps1");
 const commands = [
   [
@@ -148,7 +148,13 @@ export function computer(store, engine, execute = launch) {
       .trim()
       .replace(/^flappy[,\s]+/, "")
       .replace(/[.!?]+$/, "")
-      .replace(/\s+/g, " ");
+      .replace(/\s+/g, " ")
+      .replace(
+        /^(?:(?:can|could|would|will) you )?(?:please,? )?(?=(?:open|launch|start) )/,
+        "",
+      )
+      .replace(/^(?:open|launch|start) (?:the )?/, "open ")
+      .replace(/^(open [a-z ]+?)(?: for me|,? please)$/, "$1");
     const aliases = new Map([
       ["increase the volume", "up"],
       ["decrease the volume", "down"],

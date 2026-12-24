@@ -8,6 +8,7 @@ param(
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 $taskName='Flappy Personal AI'
+if($PSVersionTable.PSEdition -eq "Core"){$env:FLAPPY_PWSH=Join-Path $PSHOME "pwsh.exe"}
 Push-Location -LiteralPath $root
 function Invoke-FlappyNode {
  param([string[]]$Arguments)
@@ -76,7 +77,7 @@ try{
   }
   'Key' {
    $value=(Get-Content -LiteralPath 'runtime\dashboard.key' -Raw).Trim()
-   if($value -notmatch '^[a-zA-Z0-9_-]{43}$'){throw 'Invalid key file.'}
+   if($value -notmatch '^(?:[a-zA-Z0-9_-]{43}|(?:[a-z]{2,6}-){4}\d{4})$'){throw 'Invalid key file.'}
    Set-Clipboard -Value $value
    Write-Output 'Dashboard key copied. Paste it into the local unlock form and clear your clipboard.'
   }
